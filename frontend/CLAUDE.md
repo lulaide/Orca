@@ -23,10 +23,26 @@ pnpm run format:check # 检查格式
 React 19 + React Router 8（Data Mode）+ Vite 8 + Tailwind CSS v4 + TypeScript。
 使用 pnpm 12.23.0 管理依赖，Prettier 统一格式，ESLint 检查代码。
 
+## 目录与职责
+
+完整目录及约定见 `README.md`。新增代码按以下边界放置：
+
+- `app/`：路由表、共享布局、导航映射、Outlet context；侧栏各模块列表在 `app/layout/sidebar/`。
+- `api/`：按业务域拆分接口和数据契约；`client.ts` 统一处理 token 和 Authorization。
+- `features/<domain>/`：页面、业务专用组件、Hooks 和工具；不要重新把页面堆回全局 components。
+- `components/ui/`、`components/markdown/`：跨业务共用的 UI 和 Markdown 能力，不反向依赖业务页面。
+- `lib/`：主题、时间等基础工具。
+
+设置页按 Site/LLM/Kubernetes/OAuth 拆分；知识库按安装、详情、预览和日志拆分。
+聊天流与会话状态由 `features/chat/useChatSession.ts` 管理，选区引用由 `useMessageQuote.ts` 管理。
+调查加载和轮询由 `features/investigations/useInvestigationDetail.ts` 管理；时间线、结单弹窗和结论展示在其 `components/` 内。
+
+保持同一业务的状态与 UI 相邻；接口直接从所属 API 模块导入，避免创建重新聚合全部接口的大入口。
+
 ## 路由与状态流
 
-`src/routes.tsx` 集中声明路由，`main.tsx` 使用 `createBrowserRouter(routes)` 和
-`RouterProvider` 挂载。`App.tsx` 是共享布局，通过 `Outlet` 渲染主内容，
+`src/app/routes.tsx` 集中声明路由，`main.tsx` 使用 `createBrowserRouter(routes)` 和
+`RouterProvider` 挂载。`app/AppLayout.tsx` 是共享布局，通过 `Outlet` 渲染主内容，
 通过 `useMatches` 的 route handle 获取当前模块，保持侧栏及移动端导航同步。
 
 - `/`：看板；未知路径仍显示看板。
@@ -42,19 +58,20 @@ React 19 + React Router 8（Data Mode）+ Vite 8 + Tailwind CSS v4 + TypeScript�
 新会话创建后使用 `navigate(path, { replace: true })` 替换 URL，避免多余历史记录。
 React Router 负责浏览器前进、后退的状态同步。
 
-`App` 中的 `refreshToken` 和 `bumpRefresh()` 通过 Outlet context 供页面使用，
+`AppLayout` 中的 `refreshToken` 和 `bumpRefresh()` 通过 Outlet context 供页面使用，
 列表仍通过 props 接收刷新计数。聊天消息继续使用组件内部 Hooks 管理，未使用 Redux。
 
 生产环境仍需要 SPA fallback：Go 后端已将非 API 的未知路径回退到前端入口；
 单独使用 nginx 时配置 `try_files $uri /index.html;`。
 
-## SSE 流协议（`api.ts::streamChat`）
+## SSE 流协议（`api/chat.ts::streamChat`）
 
-后端 `/api/chat` 返回 SSE，帧格式 `event: <name>\ndata: <json>\n\n`。三种 event：
+后端 `/api/chat` 返回 SSE，帧格式 `event: <name>\ndata: <json>\n\n`。四种 event：
 
 - `message`：一条 `ChatMessage`（role ∈ user/assistant/tool），可能含 `tool_calls`（eino shape `{id, type, function:{name, arguments}}`）
 - `done`：`{conversation_id, iterations}`，流结束标记
 - `error`：`{error}`，错误文本
+- `approval_required`：工具执行前的审批请求
 
 Reader 里维护 `buffer`，按 `\n\n` / `\r\n\r\n` 切帧，组件层只消费 `ChatStreamEvent` 联合类型。多行 `data:` 会被按规范 join 成单个 JSON 字符串。
 
@@ -62,7 +79,7 @@ Reader 里维护 `buffer`，按 `\n\n` / `\r\n\r\n` 切帧，组件层只消费 
 
 后端会把一轮 LLM 交互拆成多条 `messages` 入库（assistant → tool → assistant …），前端要把**连续的 assistant + tool** 折叠到一个"头像单元"下，对应 Claude web 的视觉。
 
-- `groupIntoTurns(messages)` 在 ChatPanel 里；把连续 assistant 消息并到同一个 `Turn`
+- `groupIntoTurns(messages)` 在 `features/chat/messageGrouping.ts`，完整聊天和调查抽屉共享；把连续 assistant 消息并到同一个 `Turn`
 - 工具消息不独立显示，而是通过 `tool_call_id` 在 `toolOutputs` map 里被对应的 `ToolCallCard` 取用
 - `system` 消息静默
 
@@ -79,9 +96,9 @@ Reader 里维护 `buffer`，按 `\n\n` / `\r\n\r\n` 切帧，组件层只消费 
 
 `index.css` 用 `@theme { ... }` 定义 light 色板；`[data-theme='dark'] { ... }` 是 dark 覆盖。组件里用 `bg-[var(--color-xxx)]` 语法直接引。
 
-- `theme.ts` 只做 localStorage 读写 + `documentElement.setAttribute('data-theme', ...)`
+- `lib/theme.ts` 只做 localStorage 读写 + `documentElement.setAttribute('data-theme', ...)`
 - `main.tsx` 在 root render 前调 `applyTheme(getInitialTheme())`，避免 light→dark flash
-- 切换由 Sidebar 底部按钮触发
+- 切换由 IconRail 底部按钮触发
 
 **全局 `:focus-visible` 有一条 2px accent outline**（在 `index.css`），专门对 `textarea`/`input` 关掉，否则会在 composer 上出现奇怪的绿框 outline。
 

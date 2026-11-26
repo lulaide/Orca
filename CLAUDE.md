@@ -406,9 +406,11 @@ orca/
 │   └── go.sum
 ├── frontend/                           # React 前端
 │   ├── src/
-│   │   ├── pages/                      # Dashboard, Events, Investigation, Chat, Knowledge, Patrol, Settings
-│   │   ├── components/
-│   │   └── api/                        # 后端 API 调用封装
+│   │   ├── app/                        # 路由、共享布局、导航和 Outlet context
+│   │   ├── features/                   # 按业务域组织的页面、组件和 Hooks
+│   │   ├── components/                 # 跨业务 UI 与 Markdown 组件
+│   │   ├── lib/                        # 主题、时间等基础工具
+│   │   └── api/                        # 按业务域拆分的接口与类型
 │   └── package.json
 ├── deploy/
 │   ├── kubernetes/                     # K8s 部署清单（Deployment, Service, RBAC, ConfigMap）

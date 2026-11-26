@@ -1,59 +1,59 @@
-import { useEffect, useMemo, useState } from 'react'
-import { listEvents, type OrcaEvent } from '../api'
-import { navigate } from '../navigate'
-import { SeverityDot } from './investigationUI'
-import { formatRelativeTime } from '../timeFormat'
+import { useEffect, useMemo, useState } from "react";
+import { listEvents, type OrcaEvent } from "../api";
+import { navigate } from "../navigate";
+import { SeverityDot } from "./investigationUI";
+import { formatRelativeTime } from "../timeFormat";
 
-type EventView = 'all' | 'unprocessed' | 'critical'
+type EventView = "all" | "unprocessed" | "critical";
 
 interface Props {
-  refreshToken: number
+  refreshToken: number;
 }
 
 const VIEWS: { key: EventView; label: string }[] = [
-  { key: 'all', label: '全部' },
-  { key: 'unprocessed', label: '未处理' },
-  { key: 'critical', label: 'critical' },
-]
+  { key: "all", label: "全部" },
+  { key: "unprocessed", label: "未处理" },
+  { key: "critical", label: "critical" },
+];
 
 export function EventsListPanel({ refreshToken }: Props) {
-  const [view, setView] = useState<EventView>('all')
-  const [items, setItems] = useState<OrcaEvent[] | null>(null)
-  const [err, setErr] = useState<string | null>(null)
+  const [view, setView] = useState<EventView>("all");
+  const [items, setItems] = useState<OrcaEvent[] | null>(null);
+  const [err, setErr] = useState<string | null>(null);
 
   useEffect(() => {
-    let cancelled = false
+    let cancelled = false;
     const opts =
-      view === 'unprocessed'
+      view === "unprocessed"
         ? { processed: false, limit: 100 }
-        : view === 'critical'
-        ? { severity: 'critical', limit: 100 }
-        : { limit: 100 }
+        : view === "critical"
+          ? { severity: "critical", limit: 100 }
+          : { limit: 100 };
     listEvents(opts)
       .then((data) => {
-        if (cancelled) return
-        setItems(data)
-        setErr(null)
+        if (cancelled) return;
+        setItems(data);
+        setErr(null);
       })
       .catch((e) => {
-        if (cancelled) return
-        setErr(e.message || '加载失败')
-      })
+        if (cancelled) return;
+        setErr(e.message || "加载失败");
+      });
     return () => {
-      cancelled = true
-    }
-  }, [view, refreshToken])
+      cancelled = true;
+    };
+  }, [view, refreshToken]);
 
   const counts = useMemo(() => {
-    const c = { all: 0, unprocessed: 0, critical: 0 }
-    if (!items) return c
+    const c = { all: 0, unprocessed: 0, critical: 0 };
+    if (!items) return c;
     for (const e of items) {
-      c.all++
-      if (!e.processed_at) c.unprocessed++
-      if (e.severity === 'critical') c.critical++
+      c.all++;
+      if (!e.processed_at) c.unprocessed++;
+      if (e.severity === "critical") c.critical++;
     }
-    return c
-  }, [items])
+    return c;
+  }, [items]);
 
   return (
     <div className="flex flex-col flex-1 min-h-0 h-full">
@@ -69,16 +69,18 @@ export function EventsListPanel({ refreshToken }: Props) {
 
       <div className="sticky top-0 z-10 flex items-end gap-5 px-6 pt-4 border-b border-[var(--color-border)] bg-[var(--color-bg)]">
         {VIEWS.map((v) => {
-          const active = v.key === view
+          const active = v.key === view;
           return (
             <button
               key={v.key}
               type="button"
               onClick={() => setView(v.key)}
               className={`relative -mb-px pb-2.5 px-0.5 text-[13px] font-medium transition-colors
-                ${active
-                  ? 'text-[var(--color-text)]'
-                  : 'text-[var(--color-text-dim)] hover:text-[var(--color-text-muted)]'}`}
+                ${
+                  active
+                    ? "text-[var(--color-text)]"
+                    : "text-[var(--color-text-dim)] hover:text-[var(--color-text-muted)]"
+                }`}
             >
               <span>{v.label}</span>
               <span className="ml-1.5 text-[11.5px] text-[var(--color-text-dim)] tabular-nums">
@@ -88,17 +90,21 @@ export function EventsListPanel({ refreshToken }: Props) {
                 <span className="absolute left-0 right-0 -bottom-px h-[2px] bg-[var(--color-accent)]" />
               )}
             </button>
-          )
+          );
         })}
       </div>
 
       <div className="flex-1 overflow-y-auto orca-grid">
         <div className="max-w-3xl mx-auto px-6 py-6">
           {err && (
-            <div className="text-[13px] text-[var(--color-danger)] font-mono">{err}</div>
+            <div className="text-[13px] text-[var(--color-danger)] font-mono">
+              {err}
+            </div>
           )}
           {items === null && !err && (
-            <div className="text-[12.5px] text-[var(--color-text-dim)] italic">加载中…</div>
+            <div className="text-[12.5px] text-[var(--color-text-dim)] italic">
+              加载中…
+            </div>
           )}
           {items && items.length === 0 && <EmptyView />}
           {items && items.length > 0 && (
@@ -111,11 +117,11 @@ export function EventsListPanel({ refreshToken }: Props) {
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 function EventRow({ ev }: { ev: OrcaEvent }) {
-  const processed = !!ev.processed_at
+  const processed = !!ev.processed_at;
 
   return (
     <button
@@ -142,12 +148,15 @@ function EventRow({ ev }: { ev: OrcaEvent }) {
         )}
       </div>
       <div className="flex items-center gap-3 text-[12px] text-[var(--color-text-dim)]">
-        <span className="tabular-nums">{formatRelativeTime(ev.created_at)}</span>
+        <span className="tabular-nums">
+          {formatRelativeTime(ev.created_at)}
+        </span>
         <span>· {ev.source}</span>
         {ev.related_services && ev.related_services.length > 0 && (
           <span className="truncate">
-            · {ev.related_services.slice(0, 2).join(', ')}
-            {ev.related_services.length > 2 && ` +${ev.related_services.length - 2}`}
+            · {ev.related_services.slice(0, 2).join(", ")}
+            {ev.related_services.length > 2 &&
+              ` +${ev.related_services.length - 2}`}
           </span>
         )}
       </div>
@@ -157,7 +166,7 @@ function EventRow({ ev }: { ev: OrcaEvent }) {
         </div>
       )}
     </button>
-  )
+  );
 }
 
 function EmptyView() {
@@ -170,9 +179,10 @@ function EmptyView() {
         还没有任何事件
       </h2>
       <p className="text-[13px] text-[var(--color-text-muted)] mb-5 leading-relaxed max-w-md">
-        事件来自告警源（如 UptimeKuma）的 Webhook。配置一个触发插件并把 Orca 的 Webhook URL
-        粘到告警源的通知里，事件就会自动出现在这里，Agent 会自主决定要不要开调查。
+        事件来自告警源（如 UptimeKuma）的 Webhook。配置一个触发插件并把 Orca 的
+        Webhook URL 粘到告警源的通知里，事件就会自动出现在这里，Agent
+        会自主决定要不要开调查。
       </p>
     </div>
-  )
+  );
 }

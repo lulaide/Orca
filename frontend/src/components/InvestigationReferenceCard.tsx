@@ -1,9 +1,13 @@
-import type { ReferencedInvestigation } from '../api'
-import { navigate } from '../navigate'
-import { SeverityDot, StatusBadge } from './investigationUI'
+import type { ReferencedInvestigation } from "../api";
+import { navigate } from "../navigate";
+import { SeverityDot, StatusBadge } from "./investigationUI";
 
 // 用户消息 bubble 上方的展示型：点击跳 /i/{id}
-export function InvestigationReferenceCard({ inv }: { inv: ReferencedInvestigation }) {
+export function InvestigationReferenceCard({
+  inv,
+}: {
+  inv: ReferencedInvestigation;
+}) {
   return (
     <button
       type="button"
@@ -15,14 +19,14 @@ export function InvestigationReferenceCard({ inv }: { inv: ReferencedInvestigati
     >
       <SeverityDot severity={inv.severity} />
       <span className="flex-1 truncate text-[13px] text-[var(--color-text)]">
-        {inv.title || '未命名调查'}
+        {inv.title || "未命名调查"}
       </span>
       <StatusBadge status={inv.status} />
       <span className="font-mono text-[10.5px] text-[var(--color-text-dim)] shrink-0">
         {inv.id.slice(0, 6)}
       </span>
     </button>
-  )
+  );
 }
 
 // composer 上方的草稿型：带 × 移除按钮
@@ -30,8 +34,8 @@ export function InvestigationReferenceDraftChip({
   inv,
   onRemove,
 }: {
-  inv: ReferencedInvestigation
-  onRemove: () => void
+  inv: ReferencedInvestigation;
+  onRemove: () => void;
 }) {
   return (
     <span
@@ -41,7 +45,7 @@ export function InvestigationReferenceDraftChip({
     >
       <SeverityDot severity={inv.severity} />
       <span className="truncate text-[var(--color-text)]">
-        {inv.title || '未命名调查'}
+        {inv.title || "未命名调查"}
       </span>
       <span className="font-mono text-[10.5px] text-[var(--color-text-dim)] shrink-0">
         {inv.id.slice(0, 6)}
@@ -57,5 +61,5 @@ export function InvestigationReferenceDraftChip({
         ×
       </button>
     </span>
-  )
+  );
 }

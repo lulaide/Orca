@@ -1,77 +1,77 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from "react";
 import {
   createInvestigation,
   type Investigation,
   type InvestigationSeverity,
-} from '../api'
+} from "../api";
 
 interface Props {
-  open: boolean
-  onClose: () => void
-  onCreated: (inv: Investigation) => void
+  open: boolean;
+  onClose: () => void;
+  onCreated: (inv: Investigation) => void;
 }
 
 export function InvestigationCreateDialog({ open, onClose, onCreated }: Props) {
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
-  const [severity, setSeverity] = useState<InvestigationSeverity>('info')
-  const [servicesText, setServicesText] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [err, setErr] = useState<string | null>(null)
-  const titleRef = useRef<HTMLInputElement>(null)
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [severity, setSeverity] = useState<InvestigationSeverity>("info");
+  const [servicesText, setServicesText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const titleRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (!open) return
-    setTitle('')
-    setDescription('')
-    setSeverity('info')
-    setServicesText('')
-    setErr(null)
-    setBusy(false)
-    const t = setTimeout(() => titleRef.current?.focus(), 0)
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    if (!open) return;
+    setTitle("");
+    setDescription("");
+    setSeverity("info");
+    setServicesText("");
+    setErr(null);
+    setBusy(false);
+    const t = setTimeout(() => titleRef.current?.focus(), 0);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        onClose()
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
       }
-    }
-    window.addEventListener('keydown', onKey)
+    };
+    window.addEventListener("keydown", onKey);
     return () => {
-      clearTimeout(t)
-      document.body.style.overflow = prev
-      window.removeEventListener('keydown', onKey)
-    }
-  }, [open, onClose])
+      clearTimeout(t);
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open, onClose]);
 
-  if (!open) return null
+  if (!open) return null;
 
   const submit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    const t = title.trim()
-    if (!t || busy) return
+    e.preventDefault();
+    const t = title.trim();
+    if (!t || busy) return;
     const related = servicesText
       .split(/[,，;\s]+/)
       .map((s) => s.trim())
-      .filter((s) => s.length > 0)
-    setBusy(true)
-    setErr(null)
+      .filter((s) => s.length > 0);
+    setBusy(true);
+    setErr(null);
     try {
       const inv = await createInvestigation({
         title: t,
         description: description.trim(),
         severity,
-        source: 'manual',
+        source: "manual",
         related_services: related.length > 0 ? related : undefined,
-      })
-      onCreated(inv)
+      });
+      onCreated(inv);
     } catch (e: unknown) {
-      setErr(e instanceof Error ? e.message : '创建失败')
+      setErr(e instanceof Error ? e.message : "创建失败");
     } finally {
-      setBusy(false)
+      setBusy(false);
     }
-  }
+  };
 
   return (
     <div
@@ -102,7 +102,14 @@ export function InvestigationCreateDialog({ open, onClose, onCreated }: Props) {
               hover:bg-[var(--color-surface-2)] transition-colors"
             aria-label="关闭"
           >
-            <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <svg
+              viewBox="0 0 24 24"
+              className="w-3.5 h-3.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            >
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           </button>
@@ -145,7 +152,9 @@ export function InvestigationCreateDialog({ open, onClose, onCreated }: Props) {
               </label>
               <select
                 value={severity}
-                onChange={(e) => setSeverity(e.target.value as InvestigationSeverity)}
+                onChange={(e) =>
+                  setSeverity(e.target.value as InvestigationSeverity)
+                }
                 className="w-full px-2 h-9 rounded border border-[var(--color-border-strong)]
                   bg-[var(--color-bg)] text-[13px] text-[var(--color-text)]
                   focus:border-[var(--color-text)] focus:outline-none transition-colors"
@@ -170,7 +179,9 @@ export function InvestigationCreateDialog({ open, onClose, onCreated }: Props) {
             </div>
           </div>
           {err && (
-            <div className="text-[12px] text-[var(--color-danger)] font-mono">{err}</div>
+            <div className="text-[12px] text-[var(--color-danger)] font-mono">
+              {err}
+            </div>
           )}
         </div>
 
@@ -195,10 +206,10 @@ export function InvestigationCreateDialog({ open, onClose, onCreated }: Props) {
               disabled:cursor-not-allowed
               text-[11px] transition-colors"
           >
-            {busy ? '创建中…' : '创建'}
+            {busy ? "创建中…" : "创建"}
           </button>
         </div>
       </form>
     </div>
-  )
+  );
 }

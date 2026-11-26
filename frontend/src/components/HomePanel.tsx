@@ -1,139 +1,161 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
 import {
   getStatus,
   listInvestigations,
   type Investigation,
   type ReferencedInvestigation,
   type StatusResponse,
-} from '../api'
-import { navigate } from '../navigate'
-import { SeverityDot, StatusBadge } from './investigationUI'
-import { formatRelativeTime } from '../timeFormat'
-import { ClusterMetricsCards } from './ClusterMetricsCards'
-import { InvestigationPicker } from './InvestigationPicker'
-import { InvestigationReferenceDraftChip } from './InvestigationReferenceCard'
+} from "../api";
+import { navigate } from "../navigate";
+import { SeverityDot, StatusBadge } from "./investigationUI";
+import { formatRelativeTime } from "../timeFormat";
+import { ClusterMetricsCards } from "./ClusterMetricsCards";
+import { InvestigationPicker } from "./InvestigationPicker";
+import { InvestigationReferenceDraftChip } from "./InvestigationReferenceCard";
 
 interface Props {
-  onSubmit: (text: string, refs: ReferencedInvestigation[]) => void
-  focusSignal?: number
+  onSubmit: (text: string, refs: ReferencedInvestigation[]) => void;
+  focusSignal?: number;
 }
 
-const LIMIT = 8
+const LIMIT = 8;
 
 function greeting(now = new Date()): string {
-  const h = now.getHours()
-  if (h < 5) return '夜深了'
-  if (h < 11) return '早上好'
-  if (h < 13) return '午安'
-  if (h < 18) return '下午好'
-  return '晚上好'
+  const h = now.getHours();
+  if (h < 5) return "夜深了";
+  if (h < 11) return "早上好";
+  if (h < 13) return "午安";
+  if (h < 18) return "下午好";
+  return "晚上好";
 }
 
 function todayStr(now = new Date()): string {
-  return now.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' })
+  return now.toLocaleDateString("zh-CN", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    weekday: "long",
+  });
 }
 
 function toRefSummary(inv: Investigation): ReferencedInvestigation {
-  return { id: inv.id, title: inv.title, severity: inv.severity, status: inv.status }
+  return {
+    id: inv.id,
+    title: inv.title,
+    severity: inv.severity,
+    status: inv.status,
+  };
 }
 
 export function HomePanel({ onSubmit, focusSignal }: Props) {
-  const [input, setInput] = useState('')
-  const [referencedInvs, setReferencedInvs] = useState<ReferencedInvestigation[]>([])
-  const [pickerOpen, setPickerOpen] = useState(false)
-  const [pickerQuery, setPickerQuery] = useState('')
-  const [pickerAnchor, setPickerAnchor] = useState<{ x: number; y: number } | undefined>(undefined)
-  const atTokenRef = useRef<{ start: number; end: number } | null>(null)
-  const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const [input, setInput] = useState("");
+  const [referencedInvs, setReferencedInvs] = useState<
+    ReferencedInvestigation[]
+  >([]);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerQuery, setPickerQuery] = useState("");
+  const [pickerAnchor, setPickerAnchor] = useState<
+    { x: number; y: number } | undefined
+  >(undefined);
+  const atTokenRef = useRef<{ start: number; end: number } | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // 挂载时聚焦；focusSignal 变化时重新聚焦（sidebar "+ 新对话" 触发）
   useEffect(() => {
-    textareaRef.current?.focus()
-  }, [focusSignal])
+    textareaRef.current?.focus();
+  }, [focusSignal]);
 
   // 自动 grow
   useEffect(() => {
-    const ta = textareaRef.current
-    if (!ta) return
-    ta.style.height = 'auto'
-    ta.style.height = Math.min(ta.scrollHeight, 180) + 'px'
-  }, [input])
+    const ta = textareaRef.current;
+    if (!ta) return;
+    ta.style.height = "auto";
+    ta.style.height = Math.min(ta.scrollHeight, 180) + "px";
+  }, [input]);
 
   const submit = () => {
-    const text = input.trim()
-    if (!text) return
-    const refs = referencedInvs
-    setInput('')
-    setReferencedInvs([])
-    onSubmit(text, refs)
-  }
+    const text = input.trim();
+    if (!text) return;
+    const refs = referencedInvs;
+    setInput("");
+    setReferencedInvs([]);
+    onSubmit(text, refs);
+  };
 
   const handleSubmit = (e: FormEvent) => {
-    e.preventDefault()
-    submit()
-  }
+    e.preventDefault();
+    submit();
+  };
 
   const handleKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault()
-      submit()
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      submit();
     }
-  }
+  };
 
   // @ 触发 picker：扫描 cursor 前最近未结束的 @token
   const detectAtToken = () => {
-    const ta = textareaRef.current
-    if (!ta) return
-    const pos = ta.selectionStart ?? 0
-    const before = ta.value.slice(0, pos)
-    const atIdx = before.lastIndexOf('@')
+    const ta = textareaRef.current;
+    if (!ta) return;
+    const pos = ta.selectionStart ?? 0;
+    const before = ta.value.slice(0, pos);
+    const atIdx = before.lastIndexOf("@");
     if (atIdx < 0) {
-      if (pickerAnchor) setPickerOpen(false)
-      return
+      if (pickerAnchor) setPickerOpen(false);
+      return;
     }
-    const token = before.slice(atIdx + 1)
+    const token = before.slice(atIdx + 1);
     if (/\s/.test(token)) {
-      if (pickerAnchor) setPickerOpen(false)
-      return
+      if (pickerAnchor) setPickerOpen(false);
+      return;
     }
-    atTokenRef.current = { start: atIdx, end: pos }
-    setPickerQuery(token)
-    const rect = ta.getBoundingClientRect()
-    setPickerAnchor({ x: Math.max(8, rect.left + 12), y: rect.top - 8 })
-    setPickerOpen(true)
-  }
+    atTokenRef.current = { start: atIdx, end: pos };
+    setPickerQuery(token);
+    const rect = ta.getBoundingClientRect();
+    setPickerAnchor({ x: Math.max(8, rect.left + 12), y: rect.top - 8 });
+    setPickerOpen(true);
+  };
 
   const handleInput = () => {
-    detectAtToken()
-  }
+    detectAtToken();
+  };
 
   const toggleAttachPicker = () => {
-    atTokenRef.current = null
-    setPickerAnchor(undefined)
-    setPickerQuery('')
-    setPickerOpen((v) => !v)
-  }
+    atTokenRef.current = null;
+    setPickerAnchor(undefined);
+    setPickerQuery("");
+    setPickerOpen((v) => !v);
+  };
 
   const handlePick = (inv: Investigation) => {
-    const ref = toRefSummary(inv)
-    setReferencedInvs((prev) => (prev.some((r) => r.id === ref.id) ? prev : [...prev, ref]))
-    const tok = atTokenRef.current
+    const ref = toRefSummary(inv);
+    setReferencedInvs((prev) =>
+      prev.some((r) => r.id === ref.id) ? prev : [...prev, ref],
+    );
+    const tok = atTokenRef.current;
     if (tok) {
-      const ta = textareaRef.current
-      const v = ta?.value ?? input
-      const next = v.slice(0, tok.start) + v.slice(tok.end)
-      setInput(next)
+      const ta = textareaRef.current;
+      const v = ta?.value ?? input;
+      const next = v.slice(0, tok.start) + v.slice(tok.end);
+      setInput(next);
       setTimeout(() => {
         if (ta) {
-          ta.focus()
-          ta.selectionStart = ta.selectionEnd = tok.start
+          ta.focus();
+          ta.selectionStart = ta.selectionEnd = tok.start;
         }
-      }, 0)
+      }, 0);
     }
-    atTokenRef.current = null
-    setPickerOpen(false)
-    setPickerQuery('')
-  }
+    atTokenRef.current = null;
+    setPickerOpen(false);
+    setPickerQuery("");
+  };
 
   return (
     <div className="flex flex-col flex-1 min-h-0 h-full overflow-y-auto orca-grid">
@@ -179,7 +201,9 @@ export function HomePanel({ onSubmit, focusSignal }: Props) {
                       key={r.id}
                       inv={r}
                       onRemove={() =>
-                        setReferencedInvs((prev) => prev.filter((x) => x.id !== r.id))
+                        setReferencedInvs((prev) =>
+                          prev.filter((x) => x.id !== r.id),
+                        )
                       }
                     />
                   ))}
@@ -195,7 +219,15 @@ export function HomePanel({ onSubmit, focusSignal }: Props) {
                   aria-label="引用调查"
                   title="引用调查"
                 >
-                  <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
                     <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
                   </svg>
                 </button>
@@ -260,38 +292,38 @@ export function HomePanel({ onSubmit, focusSignal }: Props) {
         />
       )}
     </div>
-  )
+  );
 }
 
 function ClusterStatusCard() {
-  const [status, setStatus] = useState<StatusResponse | null>(null)
-  const [err, setErr] = useState<string | null>(null)
+  const [status, setStatus] = useState<StatusResponse | null>(null);
+  const [err, setErr] = useState<string | null>(null);
 
   useEffect(() => {
-    let cancelled = false
-    let timer: ReturnType<typeof setInterval> | null = null
+    let cancelled = false;
+    let timer: ReturnType<typeof setInterval> | null = null;
     const load = () => {
       getStatus()
         .then((s) => {
           if (!cancelled) {
-            setStatus(s)
-            setErr(null)
+            setStatus(s);
+            setErr(null);
           }
         })
         .catch((e) => {
-          if (!cancelled) setErr(e instanceof Error ? e.message : '加载失败')
-        })
-    }
-    load()
-    timer = setInterval(load, 30000)
+          if (!cancelled) setErr(e instanceof Error ? e.message : "加载失败");
+        });
+    };
+    load();
+    timer = setInterval(load, 30000);
     return () => {
-      cancelled = true
-      if (timer) clearInterval(timer)
-    }
-  }, [])
+      cancelled = true;
+      if (timer) clearInterval(timer);
+    };
+  }, []);
 
-  const llmOk = !!status?.llm.configured
-  const kubeOk = !!status?.kubernetes.connected
+  const llmOk = !!status?.llm.configured;
+  const kubeOk = !!status?.kubernetes.connected;
 
   return (
     <section className="md:w-1/3 min-w-[240px]">
@@ -300,15 +332,23 @@ function ClusterStatusCard() {
       </div>
       <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 space-y-2 font-mono text-[12px]">
         {err ? (
-          <div className="text-[var(--color-danger)] text-[11.5px]">状态加载失败：{err}</div>
+          <div className="text-[var(--color-danger)] text-[11.5px]">
+            状态加载失败：{err}
+          </div>
         ) : !status ? (
-          <div className="text-[var(--color-text-dim)] text-[11.5px]">加载中…</div>
+          <div className="text-[var(--color-text-dim)] text-[11.5px]">
+            加载中…
+          </div>
         ) : (
           <>
             <StatusLine
               label="LLM"
               ok={llmOk}
-              detail={llmOk ? `${status.llm.provider} / ${status.llm.model}` : '未配置'}
+              detail={
+                llmOk
+                  ? `${status.llm.provider} / ${status.llm.model}`
+                  : "未配置"
+              }
             />
             <StatusLine
               label="K8s"
@@ -316,9 +356,9 @@ function ClusterStatusCard() {
               detail={
                 kubeOk
                   ? `${status.kubernetes.mode} / ${status.kubernetes.server_version}`
-                  : status.kubernetes.mode === 'unset'
-                  ? '未配置'
-                  : '未连接'
+                  : status.kubernetes.mode === "unset"
+                    ? "未配置"
+                    : "未连接"
               }
             />
             <div className="pt-2 border-t border-[var(--color-border)] text-[11.5px] text-[var(--color-text-dim)]">
@@ -328,45 +368,55 @@ function ClusterStatusCard() {
         )}
       </div>
     </section>
-  )
+  );
 }
 
-function StatusLine({ label, ok, detail }: { label: string; ok: boolean; detail: string }) {
+function StatusLine({
+  label,
+  ok,
+  detail,
+}: {
+  label: string;
+  ok: boolean;
+  detail: string;
+}) {
   return (
     <div className="flex items-center gap-2">
       <span
         className={`w-1.5 h-1.5 rounded-full shrink-0 ${
           ok
-            ? 'bg-[var(--color-ok)] shadow-[0_0_5px_var(--color-ok)]'
-            : 'bg-[var(--color-warn)]'
+            ? "bg-[var(--color-ok)] shadow-[0_0_5px_var(--color-ok)]"
+            : "bg-[var(--color-warn)]"
         }`}
       />
-      <span className="text-[var(--color-text-muted)] w-8 shrink-0">[{label}]</span>
+      <span className="text-[var(--color-text-muted)] w-8 shrink-0">
+        [{label}]
+      </span>
       <span className="text-[var(--color-text-dim)] truncate">{detail}</span>
     </div>
-  )
+  );
 }
 
 function PendingInvestigationsPanel() {
-  const [items, setItems] = useState<Investigation[] | null>(null)
-  const [err, setErr] = useState<string | null>(null)
+  const [items, setItems] = useState<Investigation[] | null>(null);
+  const [err, setErr] = useState<string | null>(null);
 
   useEffect(() => {
-    let cancelled = false
-    listInvestigations({ view: 'active' })
+    let cancelled = false;
+    listInvestigations({ view: "active" })
       .then((list) => {
         if (!cancelled) {
-          setItems(list.slice(0, LIMIT))
-          setErr(null)
+          setItems(list.slice(0, LIMIT));
+          setErr(null);
         }
       })
       .catch((e) => {
-        if (!cancelled) setErr(e instanceof Error ? e.message : '加载失败')
-      })
+        if (!cancelled) setErr(e instanceof Error ? e.message : "加载失败");
+      });
     return () => {
-      cancelled = true
-    }
-  }, [])
+      cancelled = true;
+    };
+  }, []);
 
   return (
     <section className="flex-1 min-w-0">
@@ -376,7 +426,7 @@ function PendingInvestigationsPanel() {
         </div>
         <button
           type="button"
-          onClick={() => navigate('/i')}
+          onClick={() => navigate("/i")}
           className="text-[11px] font-mono text-[var(--color-accent)] hover:underline"
         >
           查看全部 →
@@ -412,7 +462,7 @@ function PendingInvestigationsPanel() {
                 >
                   <SeverityDot severity={inv.severity} />
                   <span className="flex-1 min-w-0 truncate text-[14px] text-[var(--color-text)]">
-                    {inv.title || '未命名调查'}
+                    {inv.title || "未命名调查"}
                   </span>
                   <StatusBadge status={inv.status} />
                   <span className="text-[11px] font-mono text-[var(--color-text-dim)] tabular-nums shrink-0 w-14 text-right">
@@ -425,5 +475,5 @@ function PendingInvestigationsPanel() {
         )}
       </div>
     </section>
-  )
+  );
 }

@@ -14,7 +14,7 @@ import {
   type PatrolRun,
   type ChatMessage,
 } from "../api";
-import { navigate } from "../navigate";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 import { ToolCallCard } from "./ToolCallCard";
 import { InvestigationRefCard } from "./InvestigationRefCard";
 import { formatRelativeTime } from "../timeFormat";
@@ -43,45 +43,33 @@ function extractBrief(summary: string): string {
 }
 
 export function PatrolPanel() {
+  const navigate = useNavigate();
   const [patrol, setPatrol] = useState<PatrolConfig | null>(null);
   const [runs, setRuns] = useState<PatrolRun[]>([]);
   const [editing, setEditing] = useState(false);
-  const [creating, setCreating] = useState(false);
-
-  // 从 URL 读取当前巡检 ID
-  useEffect(() => {
-    const path = window.location.pathname;
-    if (path.startsWith("/patrol/")) {
-      const id = path.slice("/patrol/".length);
-      if (id) loadPatrol(id);
-    }
-  }, [window.location.pathname]);
+  const { patrolId } = useParams();
+  const [searchParams] = useSearchParams();
+  const creating = searchParams.get("new") === "1";
 
   useEffect(() => {
-    const onPop = () => {
-      const path = window.location.pathname;
-      if (path.startsWith("/patrol/")) {
-        loadPatrol(path.slice("/patrol/".length));
-      } else {
-        setPatrol(null);
-      }
-    };
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
-  }, []);
-
-  const loadPatrol = (id: string) => {
-    getPatrol(id)
+    if (!patrolId) return;
+    let cancelled = false;
+    getPatrol(patrolId)
       .then((p) => {
-        setPatrol(p);
-        setEditing(false);
-        setCreating(false);
-        listPatrolRuns(id)
-          .then(setRuns)
-          .catch(() => {});
+        if (!cancelled) setPatrol(p);
       })
-      .catch(() => setPatrol(null));
-  };
+      .catch(() => {
+        if (!cancelled) setPatrol(null);
+      });
+    listPatrolRuns(patrolId)
+      .then((items) => {
+        if (!cancelled) setRuns(items);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [patrolId]);
 
   const handleToggleEnabled = async () => {
     if (!patrol) return;
@@ -113,10 +101,9 @@ export function PatrolPanel() {
     return (
       <CreatePatrolForm
         onCreated={(p) => {
-          setCreating(false);
           navigate(`/patrol/${p.id}`);
         }}
-        onCancel={() => setCreating(false)}
+        onCancel={() => navigate("/patrol")}
       />
     );
   }
@@ -129,7 +116,7 @@ export function PatrolPanel() {
         </p>
         <button
           type="button"
-          onClick={() => setCreating(true)}
+          onClick={() => navigate("/patrol?new=1")}
           className="orca-btn-primary text-[13px]"
         >
           + 新建巡检
@@ -522,6 +509,7 @@ function PatrolForm({
 // ---- 运行详情（平铺式，和事件详情一致） ----
 
 function RunDetail({ conversationId }: { conversationId: string }) {
+  const navigate = useNavigate();
   const [expanded, setExpanded] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[] | null>(null);
 

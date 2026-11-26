@@ -17,7 +17,7 @@ import {
 import { UserMessage, AssistantTurn } from "./MessageBubble";
 import { InvestigationReferenceDraftChip } from "./InvestigationReferenceCard";
 import { SeverityDot, StatusBadge } from "./investigationUI";
-import { navigate } from "../navigate";
+import { useNavigate } from "react-router";
 
 type Turn =
   | { kind: "user"; message: ChatMessage }
@@ -48,6 +48,7 @@ interface Props {
  * 初始把当前 investigation 作为引用注入；之后由用户自行管理 draft chip。
  */
 export function InvestigationChatDrawer({ investigation, onClose }: Props) {
+  const navigate = useNavigate();
   const { id: investigationId } = investigation;
   const initialRef: ReferencedInvestigation = {
     id: investigation.id,

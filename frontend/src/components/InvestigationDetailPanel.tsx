@@ -16,7 +16,7 @@ import {
   type InvestigationEntryType,
   type InvestigationStatus,
 } from "../api";
-import { navigate } from "../navigate";
+import { useNavigate } from "react-router";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { InvestigationChatDrawer } from "./InvestigationChatDrawer";
 import { SeverityDot, SeverityBadge, StatusBadge } from "./investigationUI";
@@ -30,6 +30,7 @@ interface Props {
 }
 
 export function InvestigationDetailPanel({ id, onChanged }: Props) {
+  const navigate = useNavigate();
   const [inv, setInv] = useState<Investigation | null>(null);
   const [entries, setEntries] = useState<InvestigationEntry[]>([]);
   const [err, setErr] = useState<string | null>(null);

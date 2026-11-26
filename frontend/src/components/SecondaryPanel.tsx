@@ -14,7 +14,7 @@ import {
   type Skill,
   type InvestigationView,
 } from "../api";
-import { navigate } from "../navigate";
+import { useNavigate, useParams } from "react-router";
 import { SeverityDot, StatusBadge } from "./investigationUI";
 import type { Module } from "./IconRail";
 
@@ -187,6 +187,7 @@ function ChatList({
 // ======================== Events 事件列表 ========================
 
 function EventsList({ refreshToken, activeEventId }: Props) {
+  const navigate = useNavigate();
   const [events, setEvents] = useState<OrcaEvent[]>([]);
 
   useEffect(() => {
@@ -238,6 +239,7 @@ function InvestigationsList({
   activeInvestigationId,
   investigationView,
 }: Props) {
+  const navigate = useNavigate();
   const [invs, setInvs] = useState<Investigation[]>([]);
 
   useEffect(() => {
@@ -459,6 +461,7 @@ function SkillList({
 // ======================== Patrol 巡检列表 ========================
 
 function PatrolList({ refreshToken }: Props) {
+  const navigate = useNavigate();
   const [patrols, setPatrols] = useState<PatrolConfig[]>([]);
 
   useEffect(() => {
@@ -467,9 +470,7 @@ function PatrolList({ refreshToken }: Props) {
       .catch(() => {});
   }, [refreshToken]);
 
-  const activeId = window.location.pathname.startsWith("/patrol/")
-    ? window.location.pathname.slice("/patrol/".length)
-    : null;
+  const { patrolId: activeId } = useParams();
 
   return (
     <>

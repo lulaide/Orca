@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getInvestigation, type Investigation, type ToolCall } from "../api";
-import { navigate } from "../navigate";
+import { useNavigate } from "react-router";
 import { SeverityDot, StatusBadge } from "./investigationUI";
 
 interface Props {
@@ -22,6 +22,7 @@ function parseInitial(output?: string): Partial<Investigation> | null {
 }
 
 export function InvestigationRefCard({ toolCall, output }: Props) {
+  const navigate = useNavigate();
   const initial = parseInitial(output);
   const [inv, setInv] = useState<Partial<Investigation> | null>(initial);
   const running = output === undefined;

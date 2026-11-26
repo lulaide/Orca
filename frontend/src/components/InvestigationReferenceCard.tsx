@@ -1,5 +1,5 @@
 import type { ReferencedInvestigation } from "../api";
-import { navigate } from "../navigate";
+import { useNavigate } from "react-router";
 import { SeverityDot, StatusBadge } from "./investigationUI";
 
 // 用户消息 bubble 上方的展示型：点击跳 /i/{id}
@@ -8,6 +8,7 @@ export function InvestigationReferenceCard({
 }: {
   inv: ReferencedInvestigation;
 }) {
+  const navigate = useNavigate();
   return (
     <button
       type="button"

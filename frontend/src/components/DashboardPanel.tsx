@@ -10,11 +10,12 @@ import {
   type Investigation,
   type WorkloadCounts,
 } from "../api";
-import { navigate } from "../navigate";
+import { useNavigate } from "react-router";
 import { SeverityDot, StatusBadge } from "./investigationUI";
 import { formatRelativeTime } from "../timeFormat";
 
 export function DashboardPanel() {
+  const navigate = useNavigate();
   const [status, setStatus] = useState<StatusResponse | null>(null);
   const [overview, setOverview] = useState<ClusterOverview | null>(null);
   const [events, setEvents] = useState<OrcaEvent[]>([]);

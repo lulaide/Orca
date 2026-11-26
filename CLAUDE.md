@@ -11,7 +11,7 @@ Orca 是一个开源的 AI 运维 Agent，部署在 Kubernetes 集群内部，�
 ## 技术栈
 
 - 后端：Go
-- 前端：React
+- 前端：React 19 + TypeScript + React Router 8（Data Mode）+ Vite 8 + Tailwind CSS v4；pnpm + ESLint + Prettier
 - 数据库：PostgreSQL（Phase 2 起加 pgvector 扩展做向量检索，MVP 阶段不启用）
 - K8s 交互：client-go（in-cluster + kubeconfig 自动 fallback）
 - LLM 接入：OpenAI-compatible API（支持 Ollama / OpenAI / DeepSeek / 任何兼容端点）
@@ -19,7 +19,7 @@ Orca 是一个开源的 AI 运维 Agent，部署在 Kubernetes 集群内部，�
 - IM Bot：平台 SDK，按需接入（Phase 1 任选一个实现，后续可扩展 QQ / Telegram / 飞书等）
 - MCP 协议：Go 实现，对外暴露 Agent 能力 + 对外调用外部 MCP Server
 - 认证：OAuth 2.0 / OIDC，对接内部自定义认证后端（Authentik 或类似）
-- 实时通信：WebSocket
+- 实时通信：前端使用 Fetch 消费 SSE（聊天与扫描进度）
 - 部署：Kubernetes 集群内（Deployment + ServiceAccount + RBAC）
 
 ---
@@ -33,7 +33,7 @@ Orca 是一个开源的 AI 运维 Agent，部署在 Kubernetes 集群内部，�
 ├── MCP Server (对外暴露能力) ──┤
 └── OAuth / SSO ───────────────┤
                                 ▼
-                     REST API + WebSocket
+                     REST API + SSE
                                 │
                                 ▼
 Agent Core

@@ -8,7 +8,7 @@ import {
   type ChatMessage,
   type EventDetail,
 } from "../api";
-import { navigate } from "../navigate";
+import { useNavigate } from "react-router";
 import { ToolCallCard } from "./ToolCallCard";
 import { InvestigationRefCard } from "./InvestigationRefCard";
 import { SeverityDot, StatusBadge } from "./investigationUI";
@@ -19,6 +19,7 @@ interface Props {
 }
 
 export function EventDetailPanel({ id }: Props) {
+  const navigate = useNavigate();
   const [detail, setDetail] = useState<EventDetail | null>(null);
   const [messages, setMessages] = useState<ChatMessage[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -260,6 +261,7 @@ export function EventDetailPanel({ id }: Props) {
 }
 
 function TopBar({ id }: { id: string }) {
+  const navigate = useNavigate();
   return (
     <header className="flex items-center px-4 md:px-6 h-12 border-b border-[var(--color-border)] bg-[var(--color-bg)]">
       <button

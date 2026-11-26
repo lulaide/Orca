@@ -1,4 +1,15 @@
-# React + TypeScript + Vite
+# Orca Frontend
+
+## Technology stack
+
+React 19 + TypeScript + React Router 8 (Data Mode) + Vite 8 + Tailwind CSS v4.
+The frontend uses Fetch and SSE for API communication, react-markdown/remark-gfm
+for Markdown, Shiki for code highlighting, and Mermaid for diagrams.
+State is managed with React Hooks and props. Tooling: pnpm, ESLint, and Prettier.
+
+Routes are declared in `src/routes.tsx`. `src/App.tsx` provides the shared layout
+and renders child pages through `Outlet`. Navigation and URL parameters use
+React Router hooks; browser history is managed by the router.
 
 ## Development
 

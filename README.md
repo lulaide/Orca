@@ -223,7 +223,7 @@ docker build -t orca:latest .
 | 组件 | 选型 |
 |---|---|
 | 后端 | Go + Gin + GORM |
-| 前端 | React 19 + Vite 8 + Tailwind v4 |
+| 前端 | React 19 + TypeScript + React Router 8 + Vite 8 + Tailwind CSS v4 |
 | LLM 框架 | CloudWeGo Eino |
 | MCP SDK | mark3labs/mcp-go |
 | Git 操作 | go-git（纯 Go，无需系统 git） |
@@ -232,6 +232,8 @@ docker build -t orca:latest .
 | K8s 交互 | client-go |
 | 飞书 SDK | larksuite/oapi-sdk-go v3 |
 | 调度 | robfig/cron/v3 |
+| 前端工程 | pnpm 12 + ESLint + Prettier |
+| 前端通信 | Fetch + SSE |
 | 代码高亮 | Shiki |
 | 图表渲染 | Mermaid |
 | 部署 | Kubernetes（单镜像 Deployment） |

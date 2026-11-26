@@ -20,37 +20,33 @@ pnpm run format:check # 检查格式
 
 **没有配置任何测试框架**。类型检查用 `pnpm exec tsc -b`（build 会跑一次）。
 
-React 19 + Vite 8 + Tailwind v4 + TypeScript（严格模式，在 `tsconfig.app.json`）。
+React 19 + React Router 8（Data Mode）+ Vite 8 + Tailwind CSS v4 + TypeScript。
+使用 pnpm 12.23.0 管理依赖，Prettier 统一格式，ESLint 检查代码。
 
-## 状态流总览
+## 路由与状态流
 
-整个前端只有一个 "页面"：左侧栏 + 聊天面板。没有路由库，路由是手写的。
+`src/routes.tsx` 集中声明路由，`main.tsx` 使用 `createBrowserRouter(routes)` 和
+`RouterProvider` 挂载。`App.tsx` 是共享布局，通过 `Outlet` 渲染主内容，
+通过 `useMatches` 的 route handle 获取当前模块，保持侧栏及移动端导航同步。
 
-```
-App
-├── parseConversationId(pathname) → 初始 conversationId
-├── popstate listener → 同步浏览器前进后退
-├── Sidebar
-│   ├── listConversations() 按 refreshToken 重拉
-│   ├── getStatus() 每 30s 轮询
-│   └── onSelect(id) → App.handleSelect → history.pushState(/c/{id})
-└── ChatPanel (key = conversationId 隐式；手动 useEffect 重载)
-    ├── 挂载时 getConversationMessages(id) 还原
-    ├── send(text) → streamChat(...) SSE 流式追加消息
-    └── onConversationCreated(id) → App.handleConversationCreated → history.replaceState
-```
+- `/`：看板；未知路径仍显示看板。
+- `/c/:conversationId?`：新对话或已有会话。
+- `/events/:eventId?`：事件列表与详情。
+- `/i/:investigationId?`：调查列表与详情，`?view=` 控制列表筛选。
+- `/knowledge/:slug?`：知识库，`__marketplace__` 为技能市场。
+- `/patrol/:patrolId?`：巡检列表与详情，`?new=1` 显示创建表单。
+- `/triggers`、`/mcp`、`/notifications`、`/settings`：对应设置页面。
 
-**刷新状态维度**：`App` 里的 `refreshToken` 是个单调递增数；任何需要让 Sidebar 重拉会话列表的场景（发消息、创建、删除）都调 `bumpRefresh()`。Sidebar 用它作为 `useEffect` 的依赖。
+组件使用 `useNavigate` 跳转、`useParams` 获取路径参数、`useSearchParams`
+读取查询参数，不再直接调用 History API 或手动派发/监听 `popstate`。
+新会话创建后使用 `navigate(path, { replace: true })` 替换 URL，避免多余历史记录。
+React Router 负责浏览器前进、后退的状态同步。
 
-## URL 持久化（没用 router 库）
+`App` 中的 `refreshToken` 和 `bumpRefresh()` 通过 Outlet context 供页面使用，
+列表仍通过 props 接收刷新计数。聊天消息继续使用组件内部 Hooks 管理，未使用 Redux。
 
-- `/` → 新对话
-- `/c/{id}` → 某个会话（`id` 通过正则 `/^\/c\/([A-Za-z0-9_-]{6,})$/` 匹配）
-- 侧栏切换：`pushState` —— 历史里新增一条
-- 首次发消息后端返回新 id：`replaceState` —— 不给"新对话"多一条历史项
-- 浏览器前进后退：`popstate` 监听同步 state
-
-**生产部署**需要静态服务器把 `/c/{uuid}` 重写到 `index.html`（nginx `try_files $uri /index.html;`）。Vite dev server 默认已启用此行为。
+生产环境仍需要 SPA fallback：Go 后端已将非 API 的未知路径回退到前端入口；
+单独使用 nginx 时配置 `try_files $uri /index.html;`。
 
 ## SSE 流协议（`api.ts::streamChat`）
 
@@ -77,7 +73,7 @@ Reader 里维护 `buffer`，按 `\n\n` / `\r\n\r\n` 切帧，组件层只消费 
 - 点击按钮 → 写入 `quoteDraft` state（独立于 `input`，不塞进 textarea）
 - 发送时 `send()` 把 `quoteDraft` 按 markdown blockquote (`> `) 拼到 `finalText` 前再走 SSE
 
-滚动时 `popstate`-like 的监听会清空 `quoteSel`。
+滚动时的监听会清空 `quoteSel`。
 
 ## 主题系统（Tailwind v4 `@theme`）
 

@@ -19,7 +19,7 @@ import { UserMessage, AssistantTurn } from "./MessageBubble";
 import { InvestigationPicker } from "./InvestigationPicker";
 import { InvestigationReferenceDraftChip } from "./InvestigationReferenceCard";
 import { SeverityDot, StatusBadge } from "./investigationUI";
-import { navigate } from "../navigate";
+import { useNavigate } from "react-router";
 
 type Turn =
   | { kind: "user"; message: ChatMessage }
@@ -97,6 +97,7 @@ export function ChatPanel({
   initialReferencedInvestigations,
   onInitialMessageConsumed,
 }: Props) {
+  const navigate = useNavigate();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -447,10 +448,7 @@ export function ChatPanel({
         <div className="flex items-center">
           <button
             type="button"
-            onClick={() => {
-              window.history.pushState(null, "", "/c");
-              window.dispatchEvent(new PopStateEvent("popstate"));
-            }}
+            onClick={() => navigate("/c")}
             className="md:hidden mr-2 text-[var(--color-accent)]"
           >
             <svg

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useParams } from "react-router";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { MermaidBlock } from "./MermaidBlock";
@@ -43,12 +44,14 @@ const mdComponents = {
 };
 
 export function KnowledgePanel() {
+  const { slug } = useParams();
   const [skills, setSkills] = useState<Skill[] | null>(null);
-  const [selectedSkill, setSelectedSkill] = useState<Skill | null>(null);
+  const [loadedSkill, setSelectedSkill] = useState<Skill | null>(null);
   const [scanning, setScanning] = useState(false);
   const [scanLog, setScanLog] = useState<ScanLogEntry[]>([]);
   const [showLog, setShowLog] = useState(false);
-  const [showMarket, setShowMarket] = useState(false);
+  const showMarket = slug === "__marketplace__";
+  const selectedSkill = loadedSkill?.name === slug ? loadedSkill : null;
   const scanAbortRef = useRef<{ abort: () => void } | null>(null);
   const logIdRef = useRef(0);
 
@@ -93,51 +96,21 @@ export function KnowledgePanel() {
     return () => handle.abort();
   }, []);
 
-  // 从 URL 读取当前 skill name
+  // 路由参数变化时加载对应技能，取消过期请求的状态更新。
   useEffect(() => {
-    const path = window.location.pathname;
-    if (path.startsWith("/knowledge/")) {
-      const name = path.slice("/knowledge/".length);
-      if (name === "__marketplace__") {
-        setSelectedSkill(null);
-        setShowMarket(true);
-        return;
-      }
-      if (name) {
-        setShowMarket(false);
-        getSkill(name)
-          .then((s) => {
-            setSelectedSkill(s);
-          })
-          .catch(() => setSelectedSkill(null));
-      }
-    }
-  }, [window.location.pathname]);
-
-  useEffect(() => {
-    const onPop = () => {
-      const path = window.location.pathname;
-      if (path.startsWith("/knowledge/")) {
-        const name = path.slice("/knowledge/".length);
-        if (name === "__marketplace__") {
-          setSelectedSkill(null);
-          setShowMarket(true);
-        } else if (name) {
-          setShowMarket(false);
-          getSkill(name)
-            .then((s) => {
-              setSelectedSkill(s);
-            })
-            .catch(() => {});
-        }
-      } else {
-        setSelectedSkill(null);
-        setShowMarket(false);
-      }
+    if (!slug || showMarket) return;
+    let cancelled = false;
+    getSkill(slug)
+      .then((skill) => {
+        if (!cancelled) setSelectedSkill(skill);
+      })
+      .catch(() => {
+        if (!cancelled) setSelectedSkill(null);
+      });
+    return () => {
+      cancelled = true;
     };
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
-  }, []);
+  }, [slug, showMarket]);
 
   const handleScan = async () => {
     try {

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { listEvents, type OrcaEvent } from "../api";
-import { navigate } from "../navigate";
+import { useNavigate } from "react-router";
 import { SeverityDot } from "./investigationUI";
 import { formatRelativeTime } from "../timeFormat";
 
@@ -121,6 +121,7 @@ export function EventsListPanel({ refreshToken }: Props) {
 }
 
 function EventRow({ ev }: { ev: OrcaEvent }) {
+  const navigate = useNavigate();
   const processed = !!ev.processed_at;
 
   return (

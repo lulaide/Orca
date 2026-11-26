@@ -12,7 +12,7 @@ import {
   type ReferencedInvestigation,
   type StatusResponse,
 } from "../api";
-import { navigate } from "../navigate";
+import { useNavigate } from "react-router";
 import { SeverityDot, StatusBadge } from "./investigationUI";
 import { formatRelativeTime } from "../timeFormat";
 import { ClusterMetricsCards } from "./ClusterMetricsCards";
@@ -398,6 +398,7 @@ function StatusLine({
 }
 
 function PendingInvestigationsPanel() {
+  const navigate = useNavigate();
   const [items, setItems] = useState<Investigation[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
 

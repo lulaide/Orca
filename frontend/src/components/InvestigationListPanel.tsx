@@ -4,7 +4,7 @@ import {
   type Investigation,
   type InvestigationView,
 } from "../api";
-import { navigate } from "../navigate";
+import { useNavigate } from "react-router";
 import { InvestigationCreateDialog } from "./InvestigationCreateDialog";
 import { SeverityDot, StatusBadge } from "./investigationUI";
 import { formatRelativeTime } from "../timeFormat";
@@ -22,16 +22,12 @@ const VIEWS: { key: InvestigationView; label: string }[] = [
   { key: "all", label: "全部" },
 ];
 
-function pushView(view: InvestigationView) {
-  const next = view === "active" ? "/i" : `/i?view=${view}`;
-  navigate(next);
-}
-
 export function InvestigationListPanel({
   view,
   refreshToken,
   onChanged,
 }: Props) {
+  const navigate = useNavigate();
   const [items, setItems] = useState<Investigation[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
@@ -121,7 +117,9 @@ export function InvestigationListPanel({
             <button
               key={v.key}
               type="button"
-              onClick={() => pushView(v.key)}
+              onClick={() =>
+                navigate(v.key === "active" ? "/i" : `/i?view=${v.key}`)
+              }
               className={`relative -mb-px pb-2.5 px-0.5 text-[11.5px] font-medium transition-colors
                 ${
                   active
@@ -171,6 +169,7 @@ export function InvestigationListPanel({
 }
 
 function InvestigationRow({ inv }: { inv: Investigation }) {
+  const navigate = useNavigate();
   const archived = !!inv.archived_at;
   return (
     <button

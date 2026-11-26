@@ -10,7 +10,7 @@ import {
 } from "../api";
 import { applyTheme, type Theme } from "../theme";
 import { ConfirmDialog } from "./ConfirmDialog";
-import { navigate } from "../navigate";
+import { useNavigate } from "react-router";
 
 type Route =
   | { kind: "home" }
@@ -54,6 +54,7 @@ function currentTheme(): Theme {
 }
 
 export function Sidebar({ activeId, onSelect, refreshToken, route }: Props) {
+  const navigate = useNavigate();
   const [convs, setConvs] = useState<Conversation[]>([]);
   const [invs, setInvs] = useState<Investigation[]>([]);
   const [status, setStatus] = useState<StatusResponse | null>(null);

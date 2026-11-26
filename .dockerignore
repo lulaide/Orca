@@ -1,6 +1,7 @@
 .git
 .github
 .claude
+.pnpm-store
 *.md
 !README.md
 backend/orca.exe

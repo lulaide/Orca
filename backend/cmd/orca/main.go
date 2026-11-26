@@ -23,7 +23,7 @@ import (
 	"github.com/lulaide/orca/internal/triggers"
 )
 
-// 前端静态文件。构建时 npm run build → 复制到 cmd/orca/dist/。
+// 前端静态文件。构建时 pnpm run build → 复制到 cmd/orca/dist/。
 // 目录为空时（本地开发）前端走 Vite dev server 代理，embed 不影响。
 //
 //go:embed all:dist

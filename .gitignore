@@ -1,5 +1,7 @@
 .claude
 .playwright-mcp
+.DS_Store
+.pnpm-store/
 
 # Backend
 backend/orca.exe

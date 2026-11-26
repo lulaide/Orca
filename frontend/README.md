@@ -1,9 +1,19 @@
 # React + TypeScript + Vite
 
+## Development
+
+Use pnpm 12.23.0 (pinned in `package.json`) to manage frontend dependencies.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run dev
+pnpm run build
+```
+
 ## Formatting
 
-Run `npm run format` to format frontend source files, configuration, and documentation
-with Prettier. Run `npm run format:check` to check formatting without changing files.
+Run `pnpm run format` to format frontend source files, configuration, and documentation
+with Prettier. Run `pnpm run format:check` to check formatting without changing files.
 Generated files, dependencies, and lockfiles are excluded via `.prettierignore`.
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

@@ -6,11 +6,12 @@
 
 # ---- Stage 1: 前端构建 ----
 FROM node:22-alpine AS frontend
+RUN npm install --global pnpm@12.23.0
 WORKDIR /app/frontend
-COPY frontend/package.json frontend/package-lock.json ./
-RUN npm ci
+COPY frontend/package.json frontend/pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
 COPY frontend/ ./
-RUN npm run build
+RUN pnpm run build
 
 # ---- Stage 2: 后端构建 ----
 FROM golang:1.26-alpine AS backend

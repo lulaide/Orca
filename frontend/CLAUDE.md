@@ -7,15 +7,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## 开发命令
 
 ```bash
-npm run dev      # Vite dev server on :5173，默认假设后端在 :9000
-npm run build    # tsc -b && vite build  → dist/
-npm run lint     # eslint .
-npm run preview  # 本地起 dist 预览
+pnpm install --frozen-lockfile # 安装依赖，使用 pnpm-lock.yaml
+pnpm run dev      # Vite dev server on :5173，默认假设后端在 :9000
+pnpm run build    # tsc -b && vite build  → dist/
+pnpm run lint     # eslint .
+pnpm run preview  # 本地起 dist 预览
+pnpm run format  # Prettier 格式化
+pnpm run format:check # 检查格式
 ```
 
 后端端口在 `vite.config.ts` 硬编码为 `http://localhost:9000`（代理 `/api` 和 `/healthz`）。后端如果换端口，这里要同步改。
 
-**没有配置任何测试框架**。类型检查用 `npx tsc --noEmit`（build 会跑一次）。
+**没有配置任何测试框架**。类型检查用 `pnpm exec tsc -b`（build 会跑一次）。
 
 React 19 + Vite 8 + Tailwind v4 + TypeScript（严格模式，在 `tsconfig.app.json`）。
 

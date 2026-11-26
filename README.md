@@ -201,8 +201,8 @@ go run ./cmd/orca
 
 # 前端（需要 Node 22+）
 cd frontend
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 # Vite dev server 自动代理 /api → localhost:9000
 ```
 
